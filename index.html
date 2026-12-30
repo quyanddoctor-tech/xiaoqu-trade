@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="小曲交易系统" />
+<meta name="theme-color" content="#F6F4EF" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>小曲交易系统 · 盘前工作台</title>
+<style>
+  :root {
+    --bg: #F6F4EF; --card: #FFFFFF; --paper: #FAF8F5;
+    --ink: #2C2A29; --body: #3F3B37; --muted: #78716C;
+    --acc: #2B4C7E; --warn: #A63A3A; --ok: #2E6F4E; --line: #E7E5E4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--body);
+    font-family: "STKaiti", "KaiTi", "华文楷体", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 28px 18px;
+  }
+  .wrap { max-width: 760px; width: 100%; }
+  .hero {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 34px 28px 28px; text-align: center; margin-bottom: 20px;
+    box-shadow: 0 4px 18px rgba(44,42,41,0.04);
+  }
+  .hero h1 {
+    font-family: "STXingkai", "华文行楷", "STKaiti", serif;
+    font-size: 40px; font-weight: 400; color: var(--ink); letter-spacing: 3px; margin-bottom: 8px;
+  }
+  .hero .sub { color: var(--muted); font-size: 15.5px; margin-bottom: 18px; }
+  .mantra {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 18px; font-size: 17px; line-height: 1.8;
+  }
+  .m1 { color: var(--acc); font-weight: 700; }
+  .m2 { color: var(--warn); font-weight: 700; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+  .nav-card {
+    display: block; text-decoration: none; background: var(--card);
+    border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px;
+    transition: all 0.16s ease; box-shadow: 0 2px 10px rgba(44,42,41,0.03);
+  }
+  .nav-card:hover { border-color: var(--acc); transform: translateY(-2px); }
+  .badge {
+    display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px;
+    border-radius: 99px; margin-bottom: 12px;
+  }
+  .b-acc { background: rgba(43,76,126,0.09); color: var(--acc); }
+  .b-warn { background: rgba(166,58,58,0.09); color: var(--warn); }
+  .nav-card h2 { font-size: 24px; color: var(--ink); margin-bottom: 8px; }
+  .nav-card p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .go { margin-top: 16px; font-size: 15.5px; font-weight: 700; color: var(--acc); }
+
+  .bottom-rules {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 22px; font-size: 15px; color: var(--body); line-height: 1.85;
+  }
+  .bottom-rules .rt { font-weight: 700; color: var(--ink); margin-bottom: 6px; font-size: 16px; }
+  .ios-tip { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 16px; }
+
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>小曲交易系统</h1>
+    <div class="sub">不遵守规则就会被惩罚 · 看见 A，准备做 B · 极致追求胜率</div>
+    <div class="mantra">
+      <div class="m1">动能强，给什么进场用什么进场，结构离场</div>
+      <div class="m2">动能弱，只右侧进场，左一离场</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <a class="nav-card" href="planner.html">
+      <span class="badge b-acc">核心工具 · 盘中常驻</span>
+      <h2>每日盘前交易预案板</h2>
+      <p>评估动能/时效/多解性，按模式 A～H 自动附三联高清图（逻辑周期 + 入场 + 离场），锁定预案拒绝手痒。</p>
+      <div class="go">进入预案板 →</div>
+    </a>
+
+    <a class="nav-card" href="exam.html">
+      <span class="badge b-warn">每日 3 分钟 · 95 分准开单</span>
+      <h2>每日看图实战考卷</h2>
+      <p>34 道 100% 无剧透纯看图题，随机乱序专练「怎么进、怎么出、做不做」，把规则练成条件反射。</p>
+      <div class="go">开始看图刷题 →</div>
+    </a>
+  </div>
+
+  <div class="bottom-rules">
+    <div class="rt">盘前四大底线</div>
+    <div>一、以损定仓亏 1%，止损放极值外留缓冲。</div>
+    <div>二、不到 1:1 不推保本；触及 1:1（含影线）坚决推损。</div>
+    <div>三、同位置限 2 次，连损 2 次立刻拉黑。</div>
+    <div>四、聚焦 5-1 / 15-1 / 1m，破防守后先等禁 1m 硬做，横着走不做。</div>
+  </div>
+
+  <div class="ios-tip">iPad / iPhone 提示：在 Safari 点底部分享按钮 →「添加到主屏幕」，即可像原生 App 一样全屏使用</div>
+</div>
+</body>
+</html>

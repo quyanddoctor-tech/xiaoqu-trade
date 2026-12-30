@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="小曲交易系统" />
+<meta name="theme-color" content="#F6F4EF" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>小曲交易系统 · 每日看图实战考卷</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --card: #FFFFFF;
+    --paper: #FAF8F5;
+    --ink: #2C2A29;
+    --body: #3F3B37;
+    --muted: #78716C;
+    --acc: #2B4C7E;
+    --acc-soft: rgba(43, 76, 126, 0.08);
+    --warn: #A63A3A;
+    --warn-soft: rgba(166, 58, 58, 0.08);
+    --ok: #2E6F4E;
+    --ok-soft: rgba(46, 111, 78, 0.09);
+    --line: #E7E5E4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--body);
+    font-family: "STKaiti", "KaiTi", "华文楷体", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 22px 14px 64px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  .header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 26px 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .header h1 {
+    font-family: "STXingkai", "华文行楷", "STKaiti", serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .header .sub { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+  .mantra {
+    background: var(--paper);
+    border-radius: 8px;
+    padding: 9px 16px;
+    display: inline-block;
+    border: 1px solid var(--line);
+    font-size: 15.5px;
+  }
+  .mantra .m1 { color: var(--acc); font-weight: 700; margin-right: 14px; }
+  .mantra .m2 { color: var(--warn); font-weight: 700; }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 8px;
+    text-align: center;
+  }
+  .stat-num { font-family: Georgia, serif; font-size: 23px; font-weight: 700; color: var(--ink); }
+  .stat-num.acc { color: var(--acc); }
+  .stat-num.warn { color: var(--warn); }
+  .stat-num.ok { color: var(--ok); }
+  .stat-lbl { font-size: 12.5px; color: var(--muted); }
+
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s;
+    font-family: inherit;
+  }
+  .mode-btn:hover { border-color: var(--acc); background: #fff; }
+  .mode-btn.active { border-color: var(--acc); background: var(--acc-soft); box-shadow: 0 0 0 1px var(--acc) inset; }
+  .mode-btn .t { font-size: 15px; font-weight: 700; color: var(--ink); display: block; }
+  .mode-btn .d { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .toggle-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .radio-lbl { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .radio-lbl input { accent-color: var(--acc); }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--acc); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-ghost { background: var(--paper); color: var(--body); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--acc); color: var(--acc); }
+
+  .progress-wrap { margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+  .progress-track { flex: 1; height: 8px; background: #E7E5E4; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--acc); width: 0%; transition: width 0.25s; }
+  .progress-text { font-family: Georgia, serif; font-size: 14px; color: var(--muted); }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(44, 42, 41, 0.03);
+  }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .q-tag { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--acc-soft); color: var(--acc); font-weight: 700; }
+  .q-tag.exit { background: rgba(124, 58, 237, 0.09); color: #6D28D9; }
+  .q-tag.trap { background: var(--warn-soft); color: var(--warn); }
+  .q-no { font-family: Georgia, serif; font-size: 14px; color: var(--muted); }
+
+  .q-chart {
+    margin-bottom: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .q-chart svg { width: 100%; height: auto; display: block; }
+
+  .q-title { font-size: 18.5px; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--body);
+    transition: all 0.13s;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--acc); background: var(--paper); }
+  .opt:disabled { cursor: default; }
+  .opt-key {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #D6D3D1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .opt.selected { border-color: var(--acc); background: var(--acc-soft); }
+  .opt.selected .opt-key { border-color: var(--acc); background: var(--acc); color: #fff; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); font-weight: 700; }
+  .opt.correct .opt-key { border-color: var(--ok); background: var(--ok); color: #fff; }
+  .opt.wrong { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .opt.wrong .opt-key { border-color: var(--warn); background: var(--warn); color: #fff; }
+
+  .explain {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: var(--paper);
+    border-left: 4px solid var(--acc);
+    font-size: 15px;
+    display: none;
+  }
+  .explain.show { display: block; }
+  .explain.ok { border-left-color: var(--ok); }
+  .explain.bad { border-left-color: var(--warn); }
+  .badge-ok { color: var(--ok); font-weight: 700; margin-right: 6px; }
+  .badge-bad { color: var(--warn); font-weight: 700; margin-right: 6px; }
+
+  .result-card {
+    background: var(--card);
+    border: 2px solid var(--acc);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 18px;
+    text-align: center;
+    display: none;
+  }
+  .result-card.show { display: block; }
+  .result-card.pass { border-color: var(--ok); }
+  .result-card.fail { border-color: var(--warn); }
+  .result-score { font-family: Georgia, serif; font-size: 50px; font-weight: 700; }
+  .result-card.pass .result-score { color: var(--ok); }
+  .result-card.fail .result-score { color: var(--warn); }
+  .result-verdict { font-size: 20px; font-weight: 700; margin: 8px 0 6px; color: var(--ink); }
+  .result-tip { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+
+  .footer-actions { display: flex; justify-content: center; margin-top: 20px; }
+  .empty-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 16.5px;
+  }
+
+  @media (max-width: 720px) {
+    .mode-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .mantra .m1 { display: block; margin: 0 0 4px 0; }
+    .q-card { padding: 15px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+  <a href="index.html" style="text-decoration:none; color:#2B4C7E; font-weight:700; font-size:15px; background:#FFFFFF; border:1px solid #E7E5E4; padding:6px 14px; border-radius:8px;">← 返回工作台首页</a>
+  <a href="planner.html" style="text-decoration:none; color:#78716C; font-size:14.5px; background:#FAF8F5; border:1px solid #E7E5E4; padding:6px 14px; border-radius:8px;">去写今日预案 →</a>
+</div>
+  <div class="header">
+    <h1>小曲交易系统 · 每日看图实战考卷</h1>
+    <div class="sub">100% 无剧透看图秒答 · 只考实盘三件事：怎么进？怎么出？做不做？</div>
+    <div class="mantra">
+      <span class="m1">动能强，给什么进场用什么进场，结构离场</span>
+      <span class="m2">动能弱，只右侧进场，左一离场</span>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-box"><div class="stat-num acc" id="stTotal">34</div><div class="stat-lbl">纯看图实战题</div></div>
+    <div class="stat-box"><div class="stat-num ok" id="stStreak">0</div><div class="stat-lbl">盘前达标打卡</div></div>
+    <div class="stat-box"><div class="stat-num" id="stBest">--</div><div class="stat-lbl">历史最高分</div></div>
+    <div class="stat-box"><div class="stat-num warn" id="stWrong">0</div><div class="stat-lbl">待消灭错题</div></div>
+  </div>
+
+  <div class="controls">
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="quick">
+        <span class="t">盘前快测（10 题）</span>
+        <span class="d">3 分钟看图热身</span>
+      </button>
+      <button class="mode-btn" data-mode="entry">
+        <span class="t">专练入场方式</span>
+        <span class="d">看图秒选怎么进</span>
+      </button>
+      <button class="mode-btn" data-mode="exit">
+        <span class="t">专练离场方式</span>
+        <span class="d">左一 / 结构 / 边缘</span>
+      </button>
+      <button class="mode-btn" data-mode="all">
+        <span class="t">全部看图（34 题）</span>
+        <span class="d">A~H + 1m + 禁区</span>
+      </button>
+      <button class="mode-btn" data-mode="wrong">
+        <span class="t">错题专练</span>
+        <span class="d">只刷做错的图</span>
+      </button>
+    </div>
+    <div class="toolbar">
+      <div class="toggle-group">
+        <label class="radio-lbl"><input type="radio" name="fb" value="instant" checked /> 即刻解析（秒看对错）</label>
+        <label class="radio-lbl"><input type="radio" name="fb" value="exam" /> 模拟考场（交卷判分）</label>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" id="btnStart">重新乱序出图</button>
+        <button class="btn btn-ghost" id="btnClearWrong">清空错题</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-score" id="resScore">100</div>
+    <div class="result-verdict" id="resVerdict"></div>
+    <div class="result-tip" id="resTip"></div>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnRetry">再来一套乱序看图卷</button>
+      <button class="btn btn-warn" id="btnDrillWrong" style="display:none;">立刻重刷本卷错题</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">已完成 0 / 10</div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="footer-actions" id="footerActions">
+    <button class="btn btn-primary" id="btnSubmit" style="padding:11px 32px; font-size:16.5px;">交卷判分</button>
+  </div>
+</div>
+
+<script>
+const CHARTS = {"mode_A": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">大周期（5m · 远离关键位）</text>\n      <line x1=\"120\" y1=\"204\" x2=\"120\" y2=\"162\" stroke=\"#2E6F4E\" stroke-width=\"1.8\"/><rect x=\"112\" y=\"168\" width=\"16\" height=\"30\" rx=\"1.5\" fill=\"#2E6F4E\"/>\n      <line x1=\"154\" y1=\"170\" x2=\"154\" y2=\"122\" stroke=\"#2E6F4E\" stroke-width=\"1.8\"/><rect x=\"146\" y=\"128\" width=\"16\" height=\"36\" rx=\"1.5\" fill=\"#2E6F4E\"/>\n      <line x1=\"188\" y1=\"132\" x2=\"188\" y2=\"82\" stroke=\"#2E6F4E\" stroke-width=\"1.8\"/><rect x=\"180\" y=\"88\" width=\"16\" height=\"38\" rx=\"1.5\" fill=\"#2E6F4E\"/>\n      <line x1=\"222\" y1=\"92\" x2=\"222\" y2=\"46\" stroke=\"#2E6F4E\" stroke-width=\"1.8\"/><rect x=\"214\" y=\"52\" width=\"16\" height=\"34\" rx=\"1.5\" fill=\"#2E6F4E\"/>\n      <line x1=\"262\" y1=\"58\" x2=\"262\" y2=\"96\" stroke=\"#C25450\" stroke-width=\"1.8\"/><rect x=\"254\" y=\"64\" width=\"16\" height=\"24\" rx=\"1.5\" fill=\"#C25450\"/>\n      <line x1=\"296\" y1=\"82\" x2=\"296\" y2=\"118\" stroke=\"#C25450\" stroke-width=\"1.8\"/><rect x=\"288\" y=\"88\" width=\"16\" height=\"22\" rx=\"1.5\" fill=\"#C25450\"/>\n      <line x1=\"336\" y1=\"54\" x2=\"336\" y2=\"122\" stroke=\"#2E6F4E\" stroke-width=\"2\"/><rect x=\"326\" y=\"62\" width=\"20\" height=\"52\" rx=\"1.5\" fill=\"#2E6F4E\"/>\n      <circle cx=\"336\" cy=\"62\" r=\"5.5\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"364\" y=\"68\" fill=\"#2B4C7E\" font-size=\"13\" font-weight=\"700\">← 当前位置（微调出反包阳K）</text>\n      <text x=\"222\" y=\"38\" fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">A</text>\n      <text x=\"296\" y=\"136\" fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">B</text>\n    </svg>", "mode_Aplus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">大周期（5m · 突破震荡区间拉出距离）</text>\n      <rect x=\"44\" y=\"128\" width=\"320\" height=\"20\" rx=\"3\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"44\" y1=\"138\" x2=\"364\" y2=\"138\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <text x=\"52\" y=\"122\" fill=\"#78716C\" font-size=\"11\">原震荡上沿</text>\n      <polyline points=\"56,146 102,212 148,138 194,212 240,138 286,212 362,64 394,96 446,44\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n      <circle cx=\"412\" cy=\"78\" r=\"6\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"430\" y=\"84\" fill=\"#2B4C7E\" font-size=\"13\" font-weight=\"700\">← 突破拉远后微调再起</text>\n      <g fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"362\" y=\"54\">A</text><text x=\"394\" y=\"114\">B</text><text x=\"454\" y=\"42\">C</text>\n      </g>\n    </svg>", "mode_B": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（急推仅微调破新高，幅度适中很快回踩）</text>\n      <rect x=\"190\" y=\"148\" width=\"320\" height=\"26\" rx=\"4\" fill=\"rgba(43,76,126,0.09)\" stroke=\"#7B96B8\"/>\n      <line x1=\"190\" y1=\"161\" x2=\"510\" y2=\"161\" stroke=\"#2B4C7E\" stroke-dasharray=\"4,3\"/>\n      <text x=\"504\" y=\"192\" fill=\"#57534E\" font-size=\"12\" text-anchor=\"end\">1–2 攻防一体位</text>\n      <polyline points=\"116,216 206,148 232,174 316,56 392,162\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"392\" cy=\"162\" r=\"6\" fill=\"#2B4C7E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"410\" y=\"166\" fill=\"#2B4C7E\" font-size=\"13\" font-weight=\"700\">← 很快回踩到位</text>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"206\" y=\"138\">1</text><text x=\"232\" y=\"192\">2</text><text x=\"316\" y=\"46\">3</text>\n      </g>\n    </svg>", "mode_Bminus_1": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（冲出极远后深幅砸回老位置）</text>\n      <rect x=\"160\" y=\"166\" width=\"340\" height=\"24\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"160\" y1=\"178\" x2=\"500\" y2=\"178\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <text x=\"494\" y=\"208\" fill=\"#78716C\" font-size=\"12\" text-anchor=\"end\">老攻防一体位</text>\n      <polyline points=\"116,220 180,166 204,188 308,32 416,178\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"416\" cy=\"178\" r=\"6\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"308\" y=\"24\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">3（冲得太远）</text>\n      <text x=\"432\" y=\"172\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 深幅砸回</text>\n    </svg>", "mode_Bminus_2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（上方走出反向结构、隔了很久才回到老位置）</text>\n      <rect x=\"132\" y=\"166\" width=\"400\" height=\"24\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"132\" y1=\"178\" x2=\"532\" y2=\"178\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <text x=\"526\" y=\"208\" fill=\"#78716C\" font-size=\"12\" text-anchor=\"end\">老攻防一体位</text>\n      <polyline points=\"86,220 148,166 172,188 238,54 294,112 342,74 396,136 436,104 486,178\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n      <circle cx=\"486\" cy=\"178\" r=\"6\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"366\" y=\"64\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">上方已走出空头结构 + 耗时极久</text>\n    </svg>", "mode_C": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（规整强势阶梯，回踩只到前高互换区）</text>\n      <rect x=\"150\" y=\"106\" width=\"350\" height=\"22\" rx=\"4\" fill=\"rgba(43,76,126,0.09)\" stroke=\"#7B96B8\"/>\n      <line x1=\"150\" y1=\"117\" x2=\"500\" y2=\"117\" stroke=\"#2B4C7E\" stroke-dasharray=\"4,3\"/>\n      <text x=\"494\" y=\"98\" fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">进攻位（前高互换区）</text>\n      <rect x=\"206\" y=\"180\" width=\"120\" height=\"18\" rx=\"3\" fill=\"rgba(148,163,184,0.14)\" stroke=\"#94A3B8\"/>\n      <text x=\"266\" y=\"212\" fill=\"#78716C\" font-size=\"11\" text-anchor=\"middle\">下方防守位（未跌回）</text>\n      <polyline points=\"104,212 184,117 242,188 332,48 416,117\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"416\" cy=\"117\" r=\"6\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"434\" y=\"122\" fill=\"#2E6F4E\" font-size=\"13\" font-weight=\"700\">← 踩进攻位</text>\n    </svg>", "mode_D": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（微破前高即回，跌破进攻位打回下方防守位）</text>\n      <line x1=\"150\" y1=\"68\" x2=\"360\" y2=\"68\" stroke=\"#A8A29E\" stroke-dasharray=\"4,3\"/>\n      <rect x=\"200\" y=\"170\" width=\"310\" height=\"24\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"200\" y1=\"182\" x2=\"510\" y2=\"182\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <text x=\"504\" y=\"212\" fill=\"#57534E\" font-size=\"12\" text-anchor=\"end\">前低防守位</text>\n      <polyline points=\"116,220 184,68 252,182 332,56 416,182\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"416\" cy=\"182\" r=\"6\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"332\" y=\"46\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">仅微破即回（弱动能）</text>\n      <text x=\"434\" y=\"186\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 跌回防守位</text>\n    </svg>", "brk_up": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">5m 周期（下跌防守位 2 刚被向上突破，当前走到 5）</text>\n      <rect x=\"180\" y=\"100\" width=\"290\" height=\"24\" rx=\"4\" fill=\"rgba(148,163,184,0.18)\" stroke=\"#94A3B8\"/>\n      <line x1=\"180\" y1=\"112\" x2=\"470\" y2=\"112\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"86,44 146,174 214,112 282,214 366,58 400,112\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"400\" cy=\"112\" r=\"7\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"146\" y=\"192\">1</text><text x=\"214\" y=\"92\">2（防守位）</text>\n        <text x=\"282\" y=\"228\">3</text><text x=\"366\" y=\"48\">4（破 2）</text>\n      </g>\n      <text x=\"422\" y=\"116\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 5（此时 1m 出完美信号）</text>\n    </svg>", "brk_dn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">5m 周期（上涨防守位 2 刚被向下突破，当前反抽到 5）</text>\n      <rect x=\"180\" y=\"132\" width=\"290\" height=\"24\" rx=\"4\" fill=\"rgba(148,163,184,0.18)\" stroke=\"#94A3B8\"/>\n      <line x1=\"180\" y1=\"144\" x2=\"470\" y2=\"144\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"86,216 146,84 214,144 282,42 366,202 400,144\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"400\" cy=\"144\" r=\"7\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"146\" y=\"74\">1</text><text x=\"214\" y=\"172\">2（防守位）</text>\n        <text x=\"282\" y=\"34\">3</text><text x=\"366\" y=\"220\">4（破 2）</text>\n      </g>\n      <text x=\"422\" y=\"148\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 5（当前位置）</text>\n    </svg>", "mode_E": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（防守位 2 被实体破后，直接反抽回原前高 3）</text>\n      <rect x=\"160\" y=\"142\" width=\"156\" height=\"18\" rx=\"3\" fill=\"rgba(148,163,184,0.14)\" stroke=\"#94A3B8\"/>\n      <rect x=\"236\" y=\"48\" width=\"268\" height=\"22\" rx=\"4\" fill=\"rgba(166,58,58,0.10)\" stroke=\"#D48C8C\"/>\n      <line x1=\"236\" y1=\"59\" x2=\"504\" y2=\"59\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"92,216 146,104 198,151 268,59 342,206 426,59\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"426\" cy=\"59\" r=\"6\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"198\" y=\"176\">2（原防守）</text><text x=\"268\" y=\"42\">3（原前高）</text><text x=\"342\" y=\"222\">4（破 2）</text>\n      </g>\n      <text x=\"444\" y=\"64\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 直抽前高 3</text>\n    </svg>", "mode_F": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">逻辑周期（破防守 → 反抽不破 3 → A 再破 4 走新趋势 → 反抽新防守位 5）</text>\n      <rect x=\"316\" y=\"108\" width=\"218\" height=\"22\" rx=\"4\" fill=\"rgba(43,76,126,0.09)\" stroke=\"#7B96B8\"/>\n      <line x1=\"316\" y1=\"119\" x2=\"534\" y2=\"119\" stroke=\"#2B4C7E\" stroke-dasharray=\"4,3\"/>\n      <line x1=\"252\" y1=\"176\" x2=\"424\" y2=\"176\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"72,212 132,102 172,142 224,46 280,176 348,119 408,212 470,119\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"470\" cy=\"119\" r=\"6\" fill=\"#2B4C7E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"224\" y=\"38\">3</text><text x=\"280\" y=\"194\">4</text>\n        <text x=\"348\" y=\"102\">5（新防守）</text><text x=\"408\" y=\"226\">A（破 4）</text>\n      </g>\n      <text x=\"488\" y=\"124\" fill=\"#2B4C7E\" font-size=\"13\" font-weight=\"700\">← 反抽 5 到位</text>\n    </svg>", "mode_G": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">大周期（上下沿非常清晰的规整箱体震荡）</text>\n      <rect x=\"86\" y=\"54\" width=\"440\" height=\"22\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"86\" y1=\"65\" x2=\"526\" y2=\"65\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <rect x=\"86\" y=\"182\" width=\"440\" height=\"22\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <line x1=\"86\" y1=\"193\" x2=\"526\" y2=\"193\" stroke=\"#78716C\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"116,193 186,65 256,193 326,65 396,193\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"396\" cy=\"193\" r=\"6\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"414\" y=\"198\" fill=\"#2E6F4E\" font-size=\"13\" font-weight=\"700\">← 价格回到箱体下沿</text>\n    </svg>", "mode_H": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">大周期处于防守位，同时小周期走出如图规整震荡</text>\n      <rect x=\"110\" y=\"64\" width=\"390\" height=\"20\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <text x=\"494\" y=\"56\" fill=\"#78716C\" font-size=\"11.5\" text-anchor=\"end\">小周期震荡上沿</text>\n      <rect x=\"64\" y=\"176\" width=\"480\" height=\"28\" rx=\"4\" fill=\"rgba(46,111,78,0.12)\" stroke=\"#74A58B\"/>\n      <line x1=\"64\" y1=\"190\" x2=\"544\" y2=\"190\" stroke=\"#2E6F4E\" stroke-dasharray=\"4,3\"/>\n      <text x=\"536\" y=\"220\" fill=\"#2E6F4E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">大周期防守位 + 小周期震荡下沿（共振）</text>\n      <polyline points=\"132,80 194,190 258,74 322,190 386,74 442,190\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"442\" cy=\"190\" r=\"6\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"458\" y=\"194\" fill=\"#2E6F4E\" font-size=\"13\" font-weight=\"700\">← 位置到了</text>\n    </svg>", "entry_zuo1": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">小周期结构（3 仅微破前低 1 即回，5 回撤 ≤ 50%）</text>\n      <line x1=\"120\" y1=\"172\" x2=\"360\" y2=\"172\" stroke=\"#A8A29E\" stroke-dasharray=\"4,3\"/>\n      <line x1=\"350\" y1=\"158\" x2=\"500\" y2=\"158\" stroke=\"#A63A3A\" stroke-dasharray=\"5,3\"/>\n      <text x=\"508\" y=\"162\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\">≤ 50%</text>\n      <polyline points=\"78,52 162,172 252,74 326,196 376,126 406,154 454,104\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"162\" y=\"192\">1</text><text x=\"252\" y=\"64\">2（原防守位）</text>\n        <text x=\"326\" y=\"216\">3</text><text x=\"376\" y=\"114\">4</text><text x=\"406\" y=\"182\">5</text>\n      </g>\n    </svg>", "entry_zuo2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">小周期结构（4 未破前高 2 → 回踩 3 防守位）</text>\n      <line x1=\"160\" y1=\"68\" x2=\"390\" y2=\"68\" stroke=\"#A8A29E\" stroke-dasharray=\"4,3\"/>\n      <rect x=\"230\" y=\"182\" width=\"260\" height=\"24\" rx=\"4\" fill=\"rgba(43,76,126,0.09)\" stroke=\"#94A3B8\"/>\n      <polyline points=\"86,46 146,144 202,68 274,194 352,72 422,194\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"422\" cy=\"194\" r=\"6\" fill=\"#2B4C7E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"146\" y=\"164\">1</text><text x=\"202\" y=\"58\">2</text>\n        <text x=\"274\" y=\"222\">3</text><text x=\"352\" y=\"58\">4（未破 2）</text><text x=\"422\" y=\"222\">5</text>\n      </g>\n      <text x=\"444\" y=\"198\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 5 处怎么进？</text>\n    </svg>", "entry_you1": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">小周期结构（4 明确打破前高 2 → 深回踩 3 防守位）</text>\n      <line x1=\"160\" y1=\"106\" x2=\"370\" y2=\"106\" stroke=\"#2E6F4E\" stroke-dasharray=\"4,3\"/>\n      <rect x=\"230\" y=\"182\" width=\"260\" height=\"24\" rx=\"4\" fill=\"rgba(46,111,78,0.10)\" stroke=\"#74A58B\"/>\n      <polyline points=\"86,62 146,148 202,106 274,194 352,52 422,194\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"422\" cy=\"194\" r=\"6\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"146\" y=\"168\">1</text><text x=\"202\" y=\"96\">2</text>\n        <text x=\"274\" y=\"222\">3</text><text x=\"352\" y=\"42\">4（破 2）</text><text x=\"422\" y=\"222\">5</text>\n      </g>\n      <text x=\"444\" y=\"198\" fill=\"#2E6F4E\" font-size=\"13\" font-weight=\"700\">← 5 处怎么进？</text>\n    </svg>", "entry_you2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">小周期结构（4 打破前高 2 → 浅回踩 1 进攻位 HL）</text>\n      <line x1=\"160\" y1=\"104\" x2=\"370\" y2=\"104\" stroke=\"#2E6F4E\" stroke-dasharray=\"4,3\"/>\n      <rect x=\"130\" y=\"138\" width=\"360\" height=\"22\" rx=\"4\" fill=\"rgba(43,76,126,0.09)\" stroke=\"#7B96B8\"/>\n      <polyline points=\"86,62 148,149 202,104 274,206 352,52 422,149\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"422\" cy=\"149\" r=\"6\" fill=\"#2B4C7E\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <g fill=\"#2B4C7E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">\n        <text x=\"148\" y=\"178\">1</text><text x=\"202\" y=\"94\">2</text>\n        <text x=\"274\" y=\"224\">3</text><text x=\"352\" y=\"42\">4（破 2）</text><text x=\"422\" y=\"178\">5（HL）</text>\n      </g>\n      <text x=\"444\" y=\"154\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\">← 5 处怎么进？</text>\n    </svg>", "m1_small_pb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">1 分钟裸做（远离关键位 · 肉眼可见窄结构 · 连续小阴浅调）</text>\n      <line x1=\"60\" y1=\"184\" x2=\"540\" y2=\"184\" stroke=\"#A63A3A\" stroke-dasharray=\"5,3\"/>\n      <text x=\"536\" y=\"176\" fill=\"#A63A3A\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"end\">50% 线</text>\n      <g fill=\"#2E6F4E\" stroke=\"#2E6F4E\" stroke-width=\"1.5\">\n        <line x1=\"120\" y1=\"214\" x2=\"120\" y2=\"174\"/><rect x=\"114\" y=\"180\" width=\"12\" height=\"28\" rx=\"1\"/>\n        <line x1=\"148\" y1=\"186\" x2=\"148\" y2=\"144\"/><rect x=\"142\" y=\"150\" width=\"12\" height=\"30\" rx=\"1\"/>\n        <line x1=\"176\" y1=\"156\" x2=\"176\" y2=\"112\"/><rect x=\"170\" y=\"118\" width=\"12\" height=\"32\" rx=\"1\"/>\n        <line x1=\"204\" y1=\"124\" x2=\"204\" y2=\"78\"/><rect x=\"198\" y=\"84\" width=\"12\" height=\"34\" rx=\"1\"/>\n        <line x1=\"232\" y1=\"92\" x2=\"232\" y2=\"48\"/><rect x=\"226\" y=\"54\" width=\"12\" height=\"32\" rx=\"1\"/>\n      </g>\n      <rect x=\"252\" y=\"56\" width=\"88\" height=\"66\" rx=\"6\" fill=\"rgba(43,76,126,0.06)\" stroke=\"#94A3B8\" stroke-dasharray=\"3,2\"/>\n      <g fill=\"#C25450\" stroke=\"#C25450\" stroke-width=\"1.5\">\n        <line x1=\"268\" y1=\"62\" x2=\"268\" y2=\"84\"/><rect x=\"263\" y=\"66\" width=\"10\" height=\"13\" rx=\"1\"/>\n        <line x1=\"296\" y1=\"74\" x2=\"296\" y2=\"96\"/><rect x=\"291\" y=\"78\" width=\"10\" height=\"13\" rx=\"1\"/>\n        <line x1=\"324\" y1=\"88\" x2=\"324\" y2=\"112\"/><rect x=\"319\" y=\"92\" width=\"10\" height=\"13\" rx=\"1\"/>\n      </g>\n      <text x=\"456\" y=\"96\" fill=\"#2B4C7E\" font-size=\"13.5\" font-weight=\"700\" text-anchor=\"middle\">连续小阴回调未破 50%</text>\n      <text x=\"456\" y=\"118\" fill=\"#57534E\" font-size=\"12.5\" text-anchor=\"middle\">等什么信号 K 入场？</text>\n    </svg>", "m1_pinbar_pb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">1 分钟裸做（远离关键位 · 回调实体逐步变小 + 末尾长下影线）</text>\n      <line x1=\"60\" y1=\"184\" x2=\"540\" y2=\"184\" stroke=\"#A63A3A\" stroke-dasharray=\"5,3\"/>\n      <text x=\"536\" y=\"176\" fill=\"#A63A3A\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"end\">50% 线</text>\n      <g fill=\"#2E6F4E\" stroke=\"#2E6F4E\" stroke-width=\"1.5\">\n        <line x1=\"120\" y1=\"214\" x2=\"120\" y2=\"174\"/><rect x=\"114\" y=\"180\" width=\"12\" height=\"28\" rx=\"1\"/>\n        <line x1=\"148\" y1=\"186\" x2=\"148\" y2=\"144\"/><rect x=\"142\" y=\"150\" width=\"12\" height=\"30\" rx=\"1\"/>\n        <line x1=\"176\" y1=\"156\" x2=\"176\" y2=\"112\"/><rect x=\"170\" y=\"118\" width=\"12\" height=\"32\" rx=\"1\"/>\n        <line x1=\"204\" y1=\"124\" x2=\"204\" y2=\"78\"/><rect x=\"198\" y=\"84\" width=\"12\" height=\"34\" rx=\"1\"/>\n        <line x1=\"232\" y1=\"92\" x2=\"232\" y2=\"48\"/><rect x=\"226\" y=\"54\" width=\"12\" height=\"32\" rx=\"1\"/>\n      </g>\n      <rect x=\"252\" y=\"56\" width=\"96\" height=\"92\" rx=\"6\" fill=\"rgba(43,76,126,0.06)\" stroke=\"#94A3B8\" stroke-dasharray=\"3,2\"/>\n      <line x1=\"268\" y1=\"62\" x2=\"268\" y2=\"98\" stroke=\"#C25450\" stroke-width=\"1.5\"/><rect x=\"262\" y=\"66\" width=\"12\" height=\"26\" rx=\"1\" fill=\"#C25450\"/>\n      <line x1=\"298\" y1=\"88\" x2=\"298\" y2=\"116\" stroke=\"#C25450\" stroke-width=\"1.5\"/><rect x=\"293\" y=\"92\" width=\"10\" height=\"14\" rx=\"1\" fill=\"#C25450\"/>\n      <line x1=\"328\" y1=\"100\" x2=\"328\" y2=\"142\" stroke=\"#2E6F4E\" stroke-width=\"2\"/><rect x=\"323\" y=\"102\" width=\"10\" height=\"8\" rx=\"1\" fill=\"#2E6F4E\"/>\n      <circle cx=\"328\" cy=\"102\" r=\"5\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.4\"/>\n      <text x=\"466\" y=\"100\" fill=\"#2B4C7E\" font-size=\"13.5\" font-weight=\"700\" text-anchor=\"middle\">实体递减 + 末尾长影线</text>\n      <text x=\"466\" y=\"122\" fill=\"#57534E\" font-size=\"12.5\" text-anchor=\"middle\">此时怎么入场？</text>\n    </svg>", "m1_at_key": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">1 分钟裸做（连阳急推至大周期关键阻力位下方微调出外包K）</text>\n      <rect x=\"64\" y=\"54\" width=\"380\" height=\"24\" rx=\"4\" fill=\"rgba(166,58,58,0.12)\" stroke=\"#D48C8C\"/>\n      <line x1=\"64\" y1=\"66\" x2=\"444\" y2=\"66\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <text x=\"438\" y=\"48\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\">大周期关键阻力位</text>\n      <polyline points=\"94,212 206,72 246,112 282,78\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"268\" cy=\"92\" r=\"6.5\" fill=\"#A63A3A\" stroke=\"#fff\" stroke-width=\"1.5\"/>\n      <text x=\"486\" y=\"124\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">紧贴关键位微调反包</text>\n      <text x=\"486\" y=\"148\" fill=\"#57534E\" font-size=\"12.5\" text-anchor=\"middle\">做不做一推做二推？</text>\n    </svg>", "m1_wide_mid": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">1 分钟裸做（已走出肉眼可见宽波段结构）</text>\n      <rect x=\"112\" y=\"176\" width=\"340\" height=\"24\" rx=\"4\" fill=\"rgba(46,111,78,0.10)\" stroke=\"#74A58B\"/>\n      <text x=\"282\" y=\"216\" fill=\"#2E6F4E\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">下方关键防守位</text>\n      <polyline points=\"62,216 106,136 144,188 232,56 292,152 332,108 378,188 432,68\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"330\" cy=\"112\" r=\"18\" fill=\"rgba(166,58,58,0.12)\" stroke=\"#A63A3A\" stroke-width=\"1.6\" stroke-dasharray=\"3,2\"/>\n      <text x=\"518\" y=\"108\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">红圈半腰出裸K转换</text>\n      <text x=\"518\" y=\"132\" fill=\"#57534E\" font-size=\"12.5\" text-anchor=\"middle\">能不能做一推做二推？</text>\n    </svg>", "m1_sweep2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">1 分钟结构延续（2–4 关键位第 1 次进场被打损，随后二次清扫收回）</text>\n      <rect x=\"122\" y=\"160\" width=\"380\" height=\"28\" rx=\"4\" fill=\"rgba(46,111,78,0.09)\" stroke=\"#74A58B\"/>\n      <line x1=\"122\" y1=\"174\" x2=\"502\" y2=\"174\" stroke=\"#2E6F4E\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"64,218 106,136 144,174 216,58 282,166 322,118 374,188 412,138\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.8\" stroke-linejoin=\"round\"/>\n      <circle cx=\"282\" cy=\"166\" r=\"5.5\" fill=\"#C25450\" stroke=\"#fff\" stroke-width=\"1.4\"/>\n      <text x=\"282\" y=\"208\" fill=\"#A63A3A\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">第 1 次（打损）</text>\n      <circle cx=\"374\" cy=\"188\" r=\"14\" fill=\"rgba(46,111,78,0.14)\" stroke=\"#2E6F4E\" stroke-width=\"1.6\" stroke-dasharray=\"3,2\"/>\n      <circle cx=\"394\" cy=\"160\" r=\"5.5\" fill=\"#2E6F4E\" stroke=\"#fff\" stroke-width=\"1.4\"/>\n      <text x=\"468\" y=\"148\" fill=\"#2E6F4E\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">二次清扫收回</text>\n      <text x=\"468\" y=\"166\" fill=\"#57534E\" font-size=\"11.5\" text-anchor=\"middle\">（未实体破位）</text>\n    </svg>", "chop_flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">价格已踩进大周期防守位，但小周期走出如图横盘拉锯</text>\n      <rect x=\"64\" y=\"152\" width=\"500\" height=\"44\" rx=\"4\" fill=\"rgba(148,163,184,0.16)\" stroke=\"#94A3B8\"/>\n      <text x=\"554\" y=\"214\" fill=\"#57534E\" font-size=\"12\" text-anchor=\"end\">大周期防守位区域</text>\n      <polyline points=\"82,58 148,174 176,154 202,182 226,158 252,180 278,156 306,184 334,160 364,180 392,158 424,178\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n      <rect x=\"164\" y=\"144\" width=\"272\" height=\"52\" rx=\"6\" fill=\"rgba(166,58,58,0.08)\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <text x=\"514\" y=\"114\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">小周期横着走</text>\n      <text x=\"514\" y=\"136\" fill=\"#57534E\" font-size=\"12\" text-anchor=\"middle\">位置很好，做不做？</text>\n    </svg>", "irreg_range": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><rect x=\"8\" y=\"6\" width=\"624\" height=\"228\" rx=\"10\" fill=\"#FCFBF9\" stroke=\"#E7E5E4\" stroke-width=\"1.2\"/>\n      <text x=\"24\" y=\"28\" fill=\"#78716C\" font-size=\"12\">大周期走势（能画出好几条不同标准的上下沿）</text>\n      <line x1=\"60\" y1=\"62\" x2=\"520\" y2=\"62\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <line x1=\"60\" y1=\"92\" x2=\"520\" y2=\"92\" stroke=\"#D97706\" stroke-dasharray=\"4,3\"/>\n      <line x1=\"60\" y1=\"168\" x2=\"520\" y2=\"168\" stroke=\"#D97706\" stroke-dasharray=\"4,3\"/>\n      <line x1=\"60\" y1=\"202\" x2=\"520\" y2=\"202\" stroke=\"#A63A3A\" stroke-dasharray=\"4,3\"/>\n      <polyline points=\"72,170 132,92 188,202 252,62 312,168 378,86 436,196 492,68\" fill=\"none\" stroke=\"#2B4C7E\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n      <text x=\"564\" y=\"122\" fill=\"#A63A3A\" font-size=\"13\" font-weight=\"700\" text-anchor=\"middle\">边界乱、共识差</text>\n      <text x=\"564\" y=\"144\" fill=\"#57534E\" font-size=\"12\" text-anchor=\"middle\">高空低多做不做？</text>\n    </svg>"};
+const BANK = [{"id": 1, "cat": "模式 A · 入场", "kind": "entry", "chart": "mode_A", "q": "看见如图走势，应该采取什么【入场方式】？", "opts": ["5 分钟本周期微调 + 外包反包 K / 趋势 K 直接进", "切 1 分钟等右侧（右 1 / 右 2）进场", "切 1 分钟等左侧（左 1 / 左 2）进场", "不做，等价格跌回大周期防守位再看"], "ans": 0, "exp": "模式 A（抓转折）：只做 5 分钟本周期（不做 1m 及更大周期），等微调出外包反包 K / 趋势 K 直进，且不在关键位做。"}, {"id": 2, "cat": "模式 A · 离场", "kind": "exit", "chart": "mode_A", "q": "按如图进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推左 1 离场（1:1 前绝不动）", "过 1:1 推结构看大周期前高", "到小周期对侧边缘直接全平走人", "不到 1:1 先提前推保本"], "ans": 0, "exp": "模式 A 离场铁律：1:1 前不动，过 1:1 一路推左 1 拿利润。"}, {"id": 3, "cat": "模式 A+ · 入场", "kind": "entry", "chart": "mode_Aplus", "q": "突破震荡区间拉出距离后出现微调（如图），应该采取什么【入场方式】？", "opts": ["5 分钟本周期只抓首波 → 微调后出外包反包 K / 趋势 K 直进", "切 1 分钟只做右侧（右 1 / 右 2）进场", "全周期通用，1m / 15m / 1H 都能按此进场", "等价格深调钻回原震荡区间内部再抄底"], "ans": 0, "exp": "模式 A+（高质量抓转折）：只做 5 分钟本周期（不做 1m 及更大周期），只抓首波起爆；深调钻回原区间不算起爆。"}, {"id": 4, "cat": "模式 A+ · 离场", "kind": "exit", "chart": "mode_Aplus", "q": "如图起爆点抓首波进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推左 1 离场", "过 1:1 推结构看前高", "到 1:1 直接全部市价平仓", "不推止损，一直拿到走出空头结构"], "ans": 0, "exp": "模式 A+ 离场已统一精简为：过 1:1 推左 1 吃整段新趋势（不推结构）。"}, {"id": 5, "cat": "模式 B · 入场", "kind": "entry", "chart": "mode_B", "q": "逻辑周期走出如图走势并很快回踩 1-2 区域，应该采取什么【入场方式】？", "opts": ["双周期入场，左右均可（切小周期 左 2 / 右 1 / 右 2；5-1 含左 1）", "本周期出 Pinbar / 外包趋势 K 直接进场", "双周期只做右侧（右 1 / 右 2），禁左侧", "不做，等破掉 2 再反手"], "ans": 0, "exp": "模式 B（正常时效攻防一体位）：已改为纯双周期入场，动能强给啥用啥（左 2 / 右 1 / 右 2；5-1 含左 1）。"}, {"id": 6, "cat": "模式 B · 离场", "kind": "exit", "chart": "mode_B", "q": "如图（正常时效攻防一体位）双周期进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推结构离场（看前高 / 前低）", "过 1:1 推左 1 离场", "到小周期震荡上沿直接走人", "过 1:1 有结构推结构，无结构推左 1"], "ans": 0, "exp": "动能强（模式 B）：给什么进场用什么进场，结构离场（过 1:1 推结构看前高/前低）。"}, {"id": 7, "cat": "模式 B- · 入场", "kind": "entry", "chart": "mode_Bminus_1", "q": "如图价格冲出极远后深幅砸回老位置，应该采取什么【入场方式】？", "opts": ["双周期只做右侧（右 1 / 右 2），严禁左侧", "双周期左右均可（左 2 / 右 1 / 右 2；5-1 含左 1）", "本周期出 Pinbar 直接抄底进场", "5 分钟本周期抓转折"], "ans": 0, "exp": "模式 B-（时效性差）：冲太远深砸回意味着原强势动能已衰减，只能右侧进场（右 1 / 右 2）。"}, {"id": 8, "cat": "模式 B- · 离场", "kind": "exit", "chart": "mode_Bminus_1", "q": "如图（弱时效老攻防位）右侧进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推左 1 离场（不硬赌前高）", "过 1:1 推结构死拿看前高 3", "不推止损，等打到前高再平", "盈利 0.5R 就手动落袋"], "ans": 0, "exp": "动能弱 / 时效性特别差：只右侧进场，左一离场（敏感保护，不硬赌前高）。"}, {"id": 9, "cat": "模式 B- · 入场", "kind": "entry", "chart": "mode_Bminus_2", "q": "如图上方已走出空头结构、隔太久才回到老位置，应该采取什么【入场方式】？", "opts": ["双周期只做右侧（右 1 / 右 2），严禁左侧", "双周期左右均可，5-1 可做左 1", "到位置一根 Pinbar 直接入场", "1 分钟裸做针对一推做二推"], "ans": 0, "exp": "上方走结构 + 隔太久 = 模式 B-（弱时效），必须切小周期只做右侧（右 1 / 右 2），过 1:1 左一离场。"}, {"id": 10, "cat": "模式 C · 入场", "kind": "entry", "chart": "mode_C", "q": "逻辑周期走出如图规整阶梯并回踩前高进攻位，应该采取什么【入场方式】？", "opts": ["双周期入场，左右均可（切小周期 左 2 / 右 1 / 右 2；5-1 含左 1）", "本周期成本好可直接 Pinbar / 外包 K 进场", "只做右侧（右 1 / 右 2），不做左侧", "只做 5 分钟本周期微调反包"], "ans": 0, "exp": "模式 C（强势阶梯踩进攻位）：已改为纯双周期入场（删掉本周期裸 K），动能强左右均可；跌穿进攻位打回防守位立刻切模式 D。"}, {"id": 11, "cat": "模式 C · 离场", "kind": "exit", "chart": "mode_C", "q": "如图（强势阶梯踩进攻位）进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推结构离场（看前高 / 前低）", "过 1:1 推左 1 离场", "到小周期震荡对侧边缘直接全平", "过 1:1 立刻全部平仓"], "ans": 0, "exp": "模式 C 属于强势顺势：给什么进场用什么进场，结构离场（过 1:1 推结构看前高/前低）。"}, {"id": 12, "cat": "模式 D · 入场", "kind": "entry", "chart": "mode_D", "q": "逻辑周期微破前高即回、跌回前低防守位（如图），应该采取什么【入场方式】？", "opts": ["双周期只做右侧（右 1 / 右 2）", "双周期左右均可（5-1 四型全开）", "本周期出外包 K 直接进场", "1 分钟裸做针对一推做二推"], "ans": 0, "exp": "模式 D（弱势与跌回防守位）：动能弱，必切小周期只做右侧（右 1 / 右 2），不再做左侧。"}, {"id": 13, "cat": "模式 D · 离场", "kind": "exit", "chart": "mode_D", "q": "如图（弱势跌回防守位）右侧进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 推左 1 离场（不硬看前高）", "过 1:1 推结构看前高", "到对侧箱体边缘平仓", "一直拿到破新高才推损"], "ans": 0, "exp": "动能弱心法：只右侧进场，左一离场。"}, {"id": 14, "cat": "破防守 · 禁区", "kind": "trap", "chart": "brk_up", "q": "5m 防守位 2 刚被向上突破后回踩到 5（如图），此时 1m 出很漂亮的信号，怎么处理？", "opts": ["不做！无论真假突破暂时无机会，等 5m 强动能做 A/A+，或弱动能做 E/F，绝不在 1m 硬找逻辑", "1m 出右 1 / 右 2 就立刻进场做多", "把 2 当互换位，1m 出 Pinbar 直接做多", "判断是假突破，立刻切 1m 做空"], "ans": 0, "exp": "破防守总纲铁律：防守位被突破后（无论真假）暂时无交易机会，绝不能在 1 分钟硬找交易逻辑。"}, {"id": 15, "cat": "破防守 · 禁区", "kind": "trap", "chart": "brk_dn", "q": "上涨趋势防守位 2 刚被向下突破并反抽到 5（如图），怎么处理？", "opts": ["不做！先等 5m 走强动能抓转折（A/A+），或 5m 弱动能按模式 E / F 去做", "立刻切 1m 找左 2 顺新趋势做空", "直接挂限价空单在 2 位置成交", "切 1m 做一推做二推"], "ans": 0, "exp": "上涨趋势破防镜像同理：先管住手，绝不在 1m 硬找逻辑，只等固定模式（A/A+ 或 E/F）。"}, {"id": 16, "cat": "模式 E · 入场", "kind": "entry", "chart": "mode_E", "q": "防守位 2 被实体破后，价格直接反抽回原前高 3（如图），应该采取什么【入场方式】？", "opts": ["双周期强制右侧（只做 右 1 / 右 2）", "双周期左右均可（左 2 / 右 1 / 右 2）", "本周期原前高 3 见 Pinbar 直接摸顶做空", "5 分钟本周期抓转折"], "ans": 0, "exp": "模式 E（破防直抽前高）：只破一脚原趋势随时延续，严禁左侧摸顶，强制右侧（右 1 / 右 2）。"}, {"id": 17, "cat": "模式 E · 离场", "kind": "exit", "chart": "mode_E", "q": "如图（破防直抽前高）右侧做空进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 向下推左 1 离场（敏感保护）", "过 1:1 推结构死拿到新低下方", "到 2 位置直接反手做多", "不推止损，拿固定 3:1"], "ans": 0, "exp": "模式 E 离场：过 1:1 向下推左 1 离场，敏感保护利润。"}, {"id": 18, "cat": "模式 F · 入场", "kind": "entry", "chart": "mode_F", "q": "破防守后走出新低 A，价格反抽回新防守位 5（如图），应该采取什么【入场方式】？", "opts": ["双周期只做右侧（右 1 / 右 2）", "双周期左右不限（左 1 / 左 2 / 右 1 / 右 2 全开）", "本周期见 Pinbar 直接做空", "不等回踩 5，破 4 立刻追空"], "ans": 0, "exp": "模式 F 最新规则：必切小周期，只做右侧进场（右 1 / 右 2），不到 5 区域不追单。"}, {"id": 19, "cat": "模式 F · 离场", "kind": "exit", "chart": "mode_F", "q": "如图（模式 F 新趋势反抽新防守位 5）右侧进场后，过 1:1 应该采取什么【离场方式】？", "opts": ["过 1:1 有结构推结构，无结构推左 1", "到小周期震荡下沿立刻全平", "不到 1:1 先推保本", "只看固定 1:1 止盈走人"], "ans": 0, "exp": "模式 F 离场：过 1:1 后向下推结构，若直线暴跌无反弹结构则直接推左 1。"}, {"id": 20, "cat": "模式 G · 入场", "kind": "entry", "chart": "mode_G", "q": "大周期走如图规整震荡，价格回到下沿，应该采取什么【入场方式】？", "opts": ["不做单周期，切小周期只做右侧（右 1 / 右 2）", "本周期下沿见一根 Pinbar 或外包 K 直接进", "切小周期左右均可（左 2 / 右 1 / 右 2；5-1 含左 1）", "在箱体正中间找 1m 一推做二推"], "ans": 0, "exp": "模式 G（规整震荡）：不做单周期也不做左侧，统一切小周期只选择右侧进场（右 1 / 右 2）。"}, {"id": 21, "cat": "模式 G · 离场", "kind": "exit", "chart": "mode_G", "q": "如图规整震荡（无论宽箱体还是窄箱体）进场后，采取什么【离场方式】？", "opts": ["统一过 1:1 推左 1 离场（1:1 前绝不动）", "宽箱体推结构，窄箱体直接看对侧边缘不推损", "统一过 1:1 推结构看对侧箱体上沿", "赚一点随时手动平仓"], "ans": 0, "exp": "模式 G 离场已统一改为：过 1:1 推左 1 离场（1:1 前绝不动）。"}, {"id": 22, "cat": "模式 H · 入场", "kind": "entry", "chart": "mode_H", "q": "大周期防守位 + 小周期走出如图规整震荡下沿，位置到了采取什么【入场方式】？", "opts": ["一根 Pinbar 或外包趋势 K 直接入场", "必须再切更小周期等右 1 / 右 2", "必须等走出裸 K 强弱反转三根以上才进", "不做，震荡和防守位不能共振"], "ans": 0, "exp": "模式 H（特殊共振）：大防守位 + 小周期震荡，位置到了，一根 Pinbar 或外包趋势 K 即可直接入场。"}, {"id": 23, "cat": "模式 H · 离场", "kind": "exit", "chart": "mode_H", "q": "如图（大防守 + 小震荡共振）进场后，应该采取什么【离场方式】？", "opts": ["到小周期震荡对侧边缘直接全平走人（不恋战）", "过 1:1 推结构死拿大周期前高", "一路推左 1 拿到大周期反转", "破掉上沿后加仓追多"], "ans": 0, "exp": "模式 H 本质是借大防守做小周期震荡：到小周期对侧边缘直接全平走人，快进快出。"}, {"id": 24, "cat": "入场模型 · 左 1", "kind": "entry", "chart": "entry_zuo1", "q": "小周期走出如图结构，应该怎么【确认入场】与【使用】？", "opts": ["仅限 5m→1m；需看裸 K 强弱转换（回撤 ≤ 50%，到 2 留足 ≥ 1:1），过 1:1 推左 1", "全周期通用；不看裸 K 转换，5 处见 Pinbar 直进", "动能弱时优先用它来抢跑", "破防守直抽前高（模式 E）时使用"], "ans": 0, "exp": "左 1 仅限 5m→1m：微破即回 + 裸 K 强弱转换 + 回撤 ≤ 50% + 到原防守位 2 留足 ≥ 1:1 + 过 1:1 推左 1。"}, {"id": 25, "cat": "入场模型 · 左 2", "kind": "entry", "chart": "entry_zuo2", "q": "小周期走出如图结构（4 未破 2，回踩 3 防守位），5 处应该怎么【确认入场】？", "opts": ["必须看裸 K 强弱反转（空弱 → 强阳 → 浅调再起）后进场", "有 3 防守位加成，不看裸 K 转换，单根 Pinbar 直进", "5 处直接挂限价单成交", "动能弱时可以用它进场"], "ans": 0, "exp": "左 2 必须看裸 K 强弱反转！不能只凭单根 Pinbar 或外包 K 直接进。"}, {"id": 26, "cat": "入场模型 · 右 1", "kind": "entry", "chart": "entry_you1", "q": "小周期走出如图结构（4 破 2，深回踩 3 防守位），5 处应该怎么【确认入场】？", "opts": ["有位置加成，不看裸 K 强弱转换 → 5 处见 Pinbar 或外包趋势 K 直进", "必须等 5 处走出完整裸 K 强弱反转才能进", "必须等价格再破一次 4 才追进", "只能用于 5m→1m，15m→1m 不能用"], "ans": 0, "exp": "四个入场模型中，仅右 1 有双重位置加成不看裸 K 转换，5 处见 Pinbar / 外包趋势 K 直进。"}, {"id": 27, "cat": "入场模型 · 右 2", "kind": "entry", "chart": "entry_you2", "q": "小周期走出如图结构（4 破 2，浅回踩 1 进攻位 HL），5 处应该怎么【确认入场】？", "opts": ["必须看裸 K 强弱反转（空弱 → 强阳 → 浅调再起）后进场", "不看裸 K 转换，见单根 Pinbar 直接进", "属于左侧进场，动能弱时不能用", "5 处直接市价挂单进"], "ans": 0, "exp": "右 2 回踩较浅，必须看裸 K 强弱反转后进场（左 1 / 左 2 / 右 2 均需看，仅右 1 不看）。"}, {"id": 28, "cat": "1m 裸做 · 入场", "kind": "entry", "chart": "m1_small_pb", "q": "1m 远离关键位走出如图连续小阴浅调（未破 50%），应该等什么【入场信号】？", "opts": ["等外包趋势 K 进场", "不需要等信号，第 3 根小阴直接抄底", "等走出 1→2→3→4→5 宽结构再进", "不做，1m 不能裸做"], "ans": 0, "exp": "1m 针对一推做二推：连续小回调 → 入场信号是外包 K。"}, {"id": 29, "cat": "1m 裸做 · 入场", "kind": "entry", "chart": "m1_pinbar_pb", "q": "1m 远离关键位走出如图回调实体递减 + 末尾长下影线，应该采取什么【入场信号】？", "opts": ["见这根 Pinbar 直接进场", "必须再等一根外包大阳线才能进", "等回撤超过 50% 再进", "放弃不做"], "ans": 0, "exp": "1m 针对一推做二推：回调实体逐步变小 + 末尾长影线 → 见 Pinbar 直接进。"}, {"id": 30, "cat": "1m 裸做 · 禁区", "kind": "trap", "chart": "m1_at_key", "q": "1m 连阳急推但正好顶在大周期关键阻力位下微调（如图），怎么处理？", "opts": ["坚决不做！针对一推做二推不在关键位做", "外包 K 出来了直接进场博突破", "缩小一半仓位试一下", "等出 Pinbar 就做"], "ans": 0, "exp": "铁律：针对一推做二推只做远离关键位的开阔窄结构，绝不在关键位做！"}, {"id": 31, "cat": "1m 裸做 · 禁区", "kind": "trap", "chart": "m1_wide_mid", "q": "1m 已走出肉眼可见的宽结构，红圈半腰出裸 K 强弱转换（如图），怎么处理？", "opts": ["严禁做一推做二推！宽结构只能等下方关键位做延续", "半腰裸 K 转换很漂亮，直接做一推做二推", "可以轻仓做个短多", "直接反手摸顶做空"], "ans": 0, "exp": "宽窄结构边界：只有肉眼可见的窄结构能做一推做二推；宽结构只能等关键位做延续，禁内部裸做。"}, {"id": 32, "cat": "1m 裸做 · 二次", "kind": "entry", "chart": "m1_sweep2", "q": "1m 结构延续在 2-4 关键位首单打损（未实体破位），随后二次清扫收回出信号（如图），怎么处理？", "opts": ["果断再进！（同一位置共 2 次机会；若再损才拉黑）", "已经损过 1 次，立刻拉黑不做", "直接反手顺跌做空", "等清扫第 3 次再进"], "ans": 0, "exp": "1m 结构延续同位置有 2 次机会：首单打损但未实体破位失效，二次清扫收回出信号果断再进；连损 2 次才拉黑。"}, {"id": 33, "cat": "错题 · 禁区", "kind": "trap", "chart": "chop_flat", "q": "价格已踩进大周期强防守位，但小周期走出如图横向重叠拉锯（横着走），怎么处理？", "opts": ["坚决不做！大周期关键位 + 小周期横着走直接放弃", "大周期防守位太好了，小周期随便找根阳线进", "挂限价单赌它向上突破", "切 1 分钟做一推做二推"], "ans": 0, "exp": "错题集铁律：位置再好，小周期横着走一律不做；这是量化和机构的主场，不是我们的舞台。"}, {"id": 34, "cat": "错题 · 禁区", "kind": "trap", "chart": "irreg_range", "q": "大周期走出如图上下沿标准混乱的不规则震荡，怎么处理？", "opts": ["不做不规则震荡！不猜上下边界，宁可去 1m 做流畅延续", "按模式 G 规整震荡切小周期高空低多", "每条边界都试一次，总能抓到顶底", "放大止损到 2% 硬做"], "ans": 0, "exp": "错题集案例 01：不规则震荡共识乱、极易连损毁状态，直接放弃不猜边界。"}];
+
+const LS_KEY = "xiaoqu_visual_exam_v2";
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || { wrongIds: [], streak: 0, best: null }; }
+  catch { return { wrongIds: [], streak: 0, best: null }; }
+}
+function saveStore(st) { try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch {} }
+
+let store = loadStore();
+let currentMode = "quick";
+let feedbackMode = "instant";
+let activeQuiz = [];
+let userAnswers = {};
+let isSubmitted = false;
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function updateStatsUI() {
+  document.getElementById("stTotal").textContent = BANK.length;
+  document.getElementById("stStreak").textContent = store.streak || 0;
+  document.getElementById("stBest").textContent = store.best === null ? "--" : store.best + "分";
+  document.getElementById("stWrong").textContent = store.wrongIds.length;
+}
+
+function buildQuiz(forcedIds = null) {
+  isSubmitted = false;
+  userAnswers = {};
+  document.getElementById("resultCard").className = "result-card";
+  document.getElementById("btnDrillWrong").style.display = "none";
+
+  let pool = [];
+  if (forcedIds && forcedIds.length) {
+    pool = BANK.filter(q => forcedIds.includes(q.id));
+  } else if (currentMode === "quick") {
+    pool = shuffle(BANK).slice(0, 10);
+  } else if (currentMode === "entry") {
+    pool = shuffle(BANK.filter(q => q.kind === "entry" || q.kind === "trap"));
+  } else if (currentMode === "exit") {
+    pool = shuffle(BANK.filter(q => q.kind === "exit"));
+  } else if (currentMode === "all") {
+    pool = shuffle(BANK);
+  } else if (currentMode === "wrong") {
+    pool = shuffle(BANK.filter(q => store.wrongIds.includes(q.id)));
+  }
+
+  activeQuiz = pool.map(q => {
+    const indexed = q.opts.map((text, idx) => ({ text, isAns: idx === q.ans }));
+    const shuffledOpts = shuffle(indexed);
+    return { ...q, shuffledOpts, correctIndex: shuffledOpts.findIndex(o => o.isAns) };
+  });
+
+  renderQuiz();
+  updateProgress();
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quizContainer");
+  const footer = document.getElementById("footerActions");
+  const prog = document.getElementById("progressWrap");
+
+  if (!activeQuiz.length) {
+    prog.style.display = "none";
+    footer.style.display = "none";
+    container.innerHTML = `<div class="empty-box">错题本已清空！切换上方「盘前快测」或「专练入场/离场」继续看图刷反射。</div>`;
+    return;
+  }
+
+  prog.style.display = "flex";
+  footer.style.display = "flex";
+  const letters = ["A", "B", "C", "D"];
+
+  container.innerHTML = activeQuiz.map((q, qi) => {
+    const tagCls = q.kind === "trap" ? "trap" : (q.kind === "exit" ? "exit" : "");
+    const tagTxt = q.kind === "trap" ? "看图判禁区" : (q.kind === "exit" ? "看图选离场" : "看图选入场");
+    return `
+      <div class="q-card" id="qcard-${qi}">
+        <div class="q-meta">
+          <span class="q-tag ${tagCls}">${tagTxt}</span>
+          <span class="q-no">第 ${qi + 1} / ${activeQuiz.length} 题</span>
+        </div>
+        <div class="q-chart">${CHARTS[q.chart]}</div>
+        <div class="q-title">${q.q}</div>
+        <div class="opts">
+          ${q.shuffledOpts.map((o, oi) => `
+            <button class="opt" data-qi="${qi}" data-oi="${oi}">
+              <span class="opt-key">${letters[oi]}</span>
+              <span>${o.text}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="explain" id="exp-${qi}"></div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".opt").forEach(btn => {
+    btn.addEventListener("click", () => onSelect(+btn.dataset.qi, +btn.dataset.oi));
+  });
+
+  document.getElementById("btnSubmit").textContent =
+    feedbackMode === "instant" ? "查看本卷总分与盘前判定" : "交卷判分";
+}
+
+function onSelect(qi, oi) {
+  if (isSubmitted) return;
+  if (feedbackMode === "instant" && userAnswers[qi] !== undefined) return;
+  userAnswers[qi] = oi;
+
+  const card = document.getElementById(`qcard-${qi}`);
+  const btns = card.querySelectorAll(".opt");
+  const q = activeQuiz[qi];
+
+  if (feedbackMode === "instant") {
+    const ok = oi === q.correctIndex;
+    btns.forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === q.correctIndex) b.classList.add("correct");
+      else if (idx === oi && !ok) b.classList.add("wrong");
+    });
+    showExplain(qi, ok);
+    recordSingle(q.id, ok);
+    updateStatsUI();
+  } else {
+    btns.forEach((b, idx) => b.classList.toggle("selected", idx === oi));
+  }
+  updateProgress();
+}
+
+function showExplain(qi, ok) {
+  const q = activeQuiz[qi];
+  const exp = document.getElementById(`exp-${qi}`);
+  exp.className = `explain show ${ok ? "ok" : "bad"}`;
+  exp.innerHTML = ok
+    ? `<span class="badge-ok">✓ 正确</span><strong>对应模式（${q.cat}）：</strong>${q.exp}`
+    : `<span class="badge-bad">✘ 选错了</span><strong>标准动作（${q.cat}）：</strong>${q.exp}`;
+}
+
+function recordSingle(qid, ok) {
+  if (!ok) {
+    if (!store.wrongIds.includes(qid)) store.wrongIds.push(qid);
+  } else if (currentMode === "wrong") {
+    store.wrongIds = store.wrongIds.filter(id => id !== qid);
+  }
+  saveStore(store);
+}
+
+function updateProgress() {
+  const done = Object.keys(userAnswers).length;
+  const total = activeQuiz.length || 1;
+  document.getElementById("progressFill").style.width = Math.round(done / total * 100) + "%";
+  document.getElementById("progressText").textContent = `已完成 ${done} / ${activeQuiz.length}`;
+}
+
+function submitQuiz() {
+  if (!activeQuiz.length) return;
+  const left = activeQuiz.length - Object.keys(userAnswers).length;
+  if (left > 0 && !confirm(`还有 ${left} 道图题未作答，确定交卷吗？`)) return;
+
+  isSubmitted = true;
+  let right = 0;
+  const wrongRound = [];
+
+  activeQuiz.forEach((q, qi) => {
+    const picked = userAnswers[qi];
+    const ok = picked === q.correctIndex;
+    if (ok) right++; else wrongRound.push(q.id);
+    const btns = document.getElementById(`qcard-${qi}`).querySelectorAll(".opt");
+    btns.forEach((b, idx) => {
+      b.disabled = true;
+      b.classList.remove("selected");
+      if (idx === q.correctIndex) b.classList.add("correct");
+      else if (idx === picked && !ok) b.classList.add("wrong");
+    });
+    showExplain(qi, ok);
+    if (feedbackMode === "exam") recordSingle(q.id, ok);
+  });
+
+  const score = Math.round(right / activeQuiz.length * 100);
+  const passed = score >= 95;
+  if (store.best === null || score > store.best) store.best = score;
+  if (passed && activeQuiz.length >= 10) store.streak = (store.streak || 0) + 1;
+  saveStore(store);
+  updateStatsUI();
+
+  const rc = document.getElementById("resultCard");
+  rc.className = `result-card show ${passed ? "pass" : "fail"}`;
+  document.getElementById("resScore").textContent = score + " 分";
+  document.getElementById("resVerdict").textContent = passed
+    ? `看图反射达标（对 ${right}/${activeQuiz.length}）· 准许开盘`
+    : `未达 95 分（对 ${right}/${activeQuiz.length}）· 先消灭错图再开单`;
+  document.getElementById("resTip").textContent = passed
+    ? "入场与离场条件反射到位！开盘后严格按预案执行。"
+    : `错掉 ${wrongRound.length} 张图，已自动记入错题本，建议马上重刷一遍。`;
+
+  const drillBtn = document.getElementById("btnDrillWrong");
+  if (wrongRound.length) {
+    drillBtn.style.display = "inline-block";
+    drillBtn.onclick = () => { buildQuiz(wrongRound); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  } else {
+    drillBtn.style.display = "none";
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMode = btn.dataset.mode;
+    buildQuiz();
+  });
+});
+document.querySelectorAll('input[name="fb"]').forEach(r => {
+  r.addEventListener("change", () => { feedbackMode = r.value; buildQuiz(); });
+});
+document.getElementById("btnStart").addEventListener("click", () => buildQuiz());
+document.getElementById("btnRetry").addEventListener("click", () => buildQuiz());
+document.getElementById("btnSubmit").addEventListener("click", () => submitQuiz());
+document.getElementById("btnClearWrong").addEventListener("click", () => {
+  if (!store.wrongIds.length) return;
+  if (confirm("确定清空错题本吗？")) {
+    store.wrongIds = [];
+    saveStore(store);
+    updateStatsUI();
+    if (currentMode === "wrong") buildQuiz();
+  }
+});
+
+updateStatsUI();
+buildQuiz();
+</script>
+</body>
+</html>

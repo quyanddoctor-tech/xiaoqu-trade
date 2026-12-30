@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" rx="38" fill="#FAF8F5"/>
+  <rect x="8" y="8" width="164" height="164" rx="32" fill="none" stroke="#E7E5E4" stroke-width="3"/>
+  <polyline points="28,128 62,74 88,102 128,44 152,66" fill="none" stroke="#2B4C7E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="44" r="9" fill="#2E6F4E"/>
+  <text x="90" y="154" fill="#2C2A29" font-family="STKaiti, KaiTi, serif" font-size="26" font-weight="700" text-anchor="middle">小曲系统</text>
+</svg>
